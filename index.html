@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vayaosa — Coming Soon</title>
+<meta name="description" content="Vayaosa is launching soon. Join the list for early access and an exclusive launch offer.">
+<meta name="theme-color" content="#E4D3CC">
+<meta property="og:title" content="Vayaosa — Coming Soon">
+<meta property="og:description" content="Something is taking shape. Join the list for early access.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -40 516 484'%3E%3Crect x='-20' y='-40' width='516' height='484' fill='%23E4D3CC'/%3E%3Cpath fill='%230E1011' d='M2 0 L140 237 L188 237 L219 185 L284 186 L200 333 L239 402 L474 2 L395 0 L337 100 Q331 131 292 131 L250 131 L252 123 L319 2 L255 0 L169 153 L84 0 Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+
+<script src="config.js"></script>
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="foilGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#7F7C7A"/><stop offset=".45" stop-color="#EDEBE9"/><stop offset=".6" stop-color="#A9A5A2"/><stop offset="1" stop-color="#6F6C6A"/>
+  </linearGradient></defs>
+</svg>
+
+<div class="light" aria-hidden="true"><span class="a"></span><span class="b"></span><span class="c"></span></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="curtain" aria-hidden="true"><i></i><i></i></div>
+<div class="cursor" aria-hidden="true"></div>
+
+<header>
+  <div><span class="dot"></span>launching soon</div>
+  <div class="right">est. 2026</div>
+</header>
+
+<main>
+  <h1 class="sr">Vayaosa — coming soon</h1>
+  <div class="stage" id="stage" aria-label="Vayaosa monogram, drag to rotate">
+    <div class="shadow"></div>
+    <div class="fallback" aria-hidden="true">
+      <svg viewBox="0 0 476 404"><path d="M2 0 L140 237 L188 237 L219 185 L284 186 L200 333 L239 402 L474 2 L395 0 L337 100 Q331 131 292 131 L250 131 L252 123 L319 2 L255 0 L169 153 L84 0 Z"/></svg>
+    </div>
+    <div class="hint">drag to turn</div>
+  </div>
+
+  <div class="wordmark" aria-hidden="true"><span>V</span><span>A</span><span>Y</span><span>A</span><span>O</span><span>S</span><span>A</span></div>
+
+  <p class="tag">
+    <span class="reveal"><span>something is</span></span>
+    <span class="reveal"><span><em>taking</em> shape</span></span>
+  </p>
+  <p class="sub" id="offer"></p>
+
+  <div class="count" id="count" aria-live="off">
+    <div><b data-u="d">00</b><small>days</small></div>
+    <div><b data-u="h">00</b><small>hours</small></div>
+    <div><b data-u="m">00</b><small>mins</small></div>
+    <div><b data-u="s">00</b><small>secs</small></div>
+  </div>
+
+  <form id="signup" novalidate>
+    <label for="email" class="sr">Email address</label>
+    <input id="email" name="email" type="email" placeholder="your email address" autocomplete="email" required>
+    <button class="btn" type="submit"><span>notify me</span></button>
+  </form>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+</main>
+
+<footer>
+  <div>© <span id="yr"></span> vayaosa · <a class="mail" id="mail" href="#"></a></div>
+  <div class="social" id="social"></div>
+</footer>
+
+<script src="script.js"></script>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+<script type="module" src="logo-3d.js"></script>
+</body>
+</html>
