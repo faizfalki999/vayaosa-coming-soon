@@ -1,10 +1,9 @@
 // POST /api/subscribe  { name, email }  ->  saves the signup in the Neon "subscribers" table,
 // then emails a notification to the inbox and a thank-you to the subscriber through Resend.
-import { neon } from '@neondatabase/serverless';
+import { db, ensureTable } from './_db.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-let sql, tableReady;
-
+const SITE = 'https://vayaosa.com';
 const NOTIFY_TO = 'infovayaosa@gmail.com';
 const FROM = 'Vayaosa <hello@vayaosa.com>';
 const THANKS = [
@@ -24,31 +23,22 @@ async function sendEmail(msg) {
 }
 
 // Best effort: the signup is already saved, so email problems are only logged.
-async function sendSignupEmails(name, email) {
+async function sendSignupEmails(name, email, unsubToken) {
   if (!process.env.RESEND_API_KEY) { console.warn('RESEND_API_KEY not set; skipping emails'); return; }
+  const unsubUrl = `${SITE}/api/unsubscribe?t=${unsubToken}`;
   const results = await Promise.allSettled([
     sendEmail({ to: NOTIFY_TO, reply_to: email, subject: 'New Vayaosa signup',
       text: `New signup on vayaosa.com\n\nName: ${name}\nEmail: ${email}`,
       html: `<p>New signup on vayaosa.com</p><p><b>Name:</b> ${esc(name)}<br><b>Email:</b> ${esc(email)}</p>` }),
     sendEmail({ to: email, subject: "You're on the Vayaosa list",
-      text: THANKS.join('\n\n'),
-      html: THANKS.map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('') }),
+      // Lets Gmail and other inboxes show their own "Unsubscribe" button (one-click, RFC 8058).
+      headers: { 'List-Unsubscribe': `<${unsubUrl}>, <mailto:hello@vayaosa.com?subject=unsubscribe>`,
+                 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+      text: `${THANKS.join('\n\n')}\n\n--\nDon't want these emails? Unsubscribe: ${unsubUrl}`,
+      html: THANKS.map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('') +
+        `<p style="margin-top:32px;font-size:12px;color:#8a8380">Don't want these emails? <a href="${unsubUrl}" style="color:#8a8380">Unsubscribe</a></p>` }),
   ]);
   for (const r of results) if (r.status === 'rejected') console.error('email failed:', r.reason);
-}
-
-// Creates the table the first time a fresh server instance handles a signup (no-op afterwards).
-function ensureTable() {
-  tableReady ??= sql`
-    CREATE TABLE IF NOT EXISTS subscribers (
-      id          bigserial PRIMARY KEY,
-      name        text        NOT NULL,
-      email       text        NOT NULL UNIQUE,
-      source      text,
-      user_agent  text,
-      created_at  timestamptz NOT NULL DEFAULT now()
-    )`.catch(err => { tableReady = undefined; throw err; });
-  return tableReady;
 }
 
 export default async function handler(req, res) {
@@ -70,16 +60,15 @@ export default async function handler(req, res) {
   if (!EMAIL_RE.test(email)) return res.status(400).json({ ok: false, error: 'please enter a valid email address.' });
 
   try {
-    sql ??= neon(process.env.DATABASE_URL);
     await ensureTable();
     const ua = String(req.headers['user-agent'] ?? '').slice(0, 300);
-    const rows = await sql`
+    const rows = await db()`
       INSERT INTO subscribers (name, email, source, user_agent)
       VALUES (${name}, ${email}, 'coming-soon', ${ua})
       ON CONFLICT (email) DO NOTHING
-      RETURNING id`;
+      RETURNING unsub_token`;
     const duplicate = rows.length === 0;
-    if (!duplicate) await sendSignupEmails(name, email);
+    if (!duplicate) await sendSignupEmails(name, email, rows[0].unsub_token);
     return res.status(200).json({ ok: true, duplicate });
   } catch (err) {
     console.error('subscribe failed:', err);
