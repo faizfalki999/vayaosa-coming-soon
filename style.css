@@ -78,8 +78,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .count small{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px}
 
 /* form */
-.cta{margin-top:30px;padding:18px 44px;opacity:0;transform:translateY(16px);transition:opacity 1s,transform .35s var(--ease)}
-.ready .cta{opacity:1;transform:none}
+.btn.cta{margin:30px 0 0;padding:18px 48px;opacity:0;transform:translateY(16px);transition:opacity 1s,transform .35s var(--ease)}
+.ready .btn.cta{opacity:1;transform:none}
 form{margin-top:26px;width:min(100%,400px);display:none;flex-direction:column;position:relative}
 .asking .cta{display:none}
 .asking form{display:flex;animation:formin .7s var(--ease) both}
