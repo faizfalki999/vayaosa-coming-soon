@@ -42,23 +42,25 @@
   }
 
   // signup
-  const form = d.getElementById('signup'), F = form.elements, msg = d.getElementById('msg'), cta = d.getElementById('cta');
+  const form = d.getElementById('signup'), F = form.elements, msg = d.getElementById('msg');
+  const submitBtn = form.querySelector('.btn');
   const fail = t => { msg.textContent = t; msg.classList.add('err'); };
 
-  // step 1: "notify me" reveals the name + email form
-  cta.addEventListener('click', () => {
-    root.classList.add('asking'); cta.setAttribute('aria-expanded', 'true');
-    F.name.focus({preventScroll:true});
-  });
-
-  // step 2: save to the database, then send the email notification + thank-you
   form.addEventListener('submit', async e => {
     e.preventDefault();
+    // step 1: the first click on "notify me" reveals the name + email fields
+    if (!root.classList.contains('asking')){
+      root.classList.add('asking'); submitBtn.setAttribute('aria-expanded', 'true');
+      submitBtn.querySelector('span').textContent = 'join the list';
+      F.name.focus({preventScroll:true});
+      return;
+    }
+    // step 2: save to the database, then send the email notification + thank-you
     const name = F.name.value.trim(), email = F.email.value.trim();
     msg.className = 'msg'; msg.textContent = '';
     if (!name){ fail('please enter your name.'); F.name.focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ fail('please enter a valid email address.'); F.email.focus(); return; }
-    const btn = form.querySelector('button'); btn.disabled = true;
+    const btn = submitBtn; btn.disabled = true;
     try{
       const r = await fetch(C.saveEndpoint || '/api/subscribe', {method:'POST',
         headers:{'Accept':'application/json','Content-Type':'application/json'},
@@ -86,7 +88,7 @@
 
   // magnetic button + cursor (desktop)
   if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduced){
-    [cta, form.querySelector('.btn')].forEach(btn => {
+    [submitBtn].forEach(btn => {
       btn.addEventListener('pointermove', e => { const r = btn.getBoundingClientRect();
         btn.style.transform = `translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.3}px)`; });
       btn.addEventListener('pointerleave', () => btn.style.transform = '');

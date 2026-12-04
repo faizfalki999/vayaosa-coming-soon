@@ -40,24 +40,21 @@ header{display:flex;justify-content:space-between;align-items:center;padding:28p
   font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--ink-soft)}
 header .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ink);margin-right:10px;vertical-align:middle;animation:pulse 2.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.25}}
-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 20px 24px;text-align:center}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(28px,6svh,72px) 20px 32px;text-align:center}
 
-.stage{position:relative;width:min(82vw,520px,calc(44svh * 1.18));aspect-ratio:1.18;margin-top:-10px;cursor:grab;touch-action:pan-y}
+.stage{position:relative;width:min(82vw,520px,calc(44svh * 1.18));aspect-ratio:1.18;cursor:grab;touch-action:pan-y}
 .stage:active{cursor:grabbing}
-.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;z-index:1}
-.stage .shadow{position:absolute;z-index:0;pointer-events:none;left:18%;right:18%;bottom:4%;height:9%;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(70,50,45,.35),rgba(70,50,45,0));filter:blur(6px);animation:shadowfloat 6s ease-in-out infinite}
-@keyframes shadowfloat{50%{transform:scaleX(.88);opacity:.7}}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 /* flat fallback (no WebGL / reduced motion) */
 .fallback{position:absolute;inset:12% 14%;display:none}
-.fallback svg{width:100%;height:100%;fill:url(#foilGrad);filter:drop-shadow(0 18px 22px rgba(70,50,45,.25))}
+.fallback svg{width:100%;height:100%;fill:url(#foilGrad)}
 .no3d .fallback{display:block}
 .no3d .stage{cursor:default}
 .hint{position:absolute;right:0;bottom:-2px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-soft);opacity:0;transition:opacity 1s 2.8s}
 .ready .hint{opacity:.7}
 .no3d .hint{display:none}
 
-.wordmark{display:flex;gap:.02em;font-weight:500;font-size:clamp(20px,3.4vw,34px);letter-spacing:.42em;padding-left:.42em;margin-top:6px}
+.wordmark{display:flex;gap:.02em;font-weight:500;font-size:clamp(20px,3.4vw,34px);letter-spacing:.42em;padding-left:.42em;margin-top:clamp(18px,3svh,30px)}
 .wordmark span{display:inline-block;opacity:0;transform:translateY(60%);filter:blur(6px);
   transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease)}
 .ready .wordmark span{opacity:1;transform:none;filter:none}
@@ -78,17 +75,17 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .count small{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px}
 
 /* form */
-.btn.cta{margin:30px 0 0;padding:18px 48px;opacity:0;transform:translateY(16px);transition:opacity 1s,transform .35s var(--ease)}
-.ready .btn.cta{opacity:1;transform:none}
-form{margin-top:26px;width:min(100%,400px);display:none;flex-direction:column;position:relative}
-.asking .cta{display:none}
-.asking form{display:flex;animation:formin .7s var(--ease) both}
-@keyframes formin{from{opacity:0;transform:translateY(14px)}}
+form{margin-top:30px;width:min(100%,400px);display:flex;flex-direction:column;position:relative;opacity:0;transform:translateY(16px);transition:opacity 1s,transform 1s var(--ease)}
+.ready form{opacity:1;transform:none}
+form .fields{display:none;flex-direction:column}
+.asking form .fields{display:flex;animation:formin .7s var(--ease) both}
+@keyframes formin{from{opacity:0;transform:translateY(-8px)}}
 form input{background:transparent;border:0;border-bottom:1px solid var(--ink);outline:0;font:inherit;font-size:14px;padding:14px 4px;color:var(--ink);letter-spacing:.02em;min-width:0;text-align:center}
 form input:focus{border-bottom-width:2px;padding-bottom:13px}
 form input + input{margin-top:6px}
 form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-form .btn{padding:16px;margin:22px 0 0}
+form .btn{padding:17px 16px;margin:0}
+.asking form .btn{margin-top:22px}
 form input::placeholder{color:var(--ink-soft);opacity:.85}
 .btn{position:relative;overflow:hidden;border:0;background:var(--ink);color:var(--bone);font:inherit;font-size:11px;font-weight:500;
   letter-spacing:.28em;text-transform:uppercase;padding:0 26px;margin:6px 0;cursor:pointer;transition:transform .35s var(--ease)}
@@ -100,7 +97,7 @@ form input::placeholder{color:var(--ink-soft);opacity:.85}
 .btn[disabled]{opacity:.6;cursor:wait}
 .msg{min-height:20px;margin-top:12px;font-size:12px;letter-spacing:.04em;color:var(--ink-soft)}
 .msg.err{color:#8a2d2d}
-.done form,.done .cta{display:none}
+.done form{display:none}
 .done .msg{font-size:15px;color:var(--ink);margin-top:30px;
   background:var(--foil);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   filter:contrast(1.6) brightness(.55);animation:sheen 2.4s ease-in-out infinite alternate}
@@ -128,7 +125,6 @@ footer a.mail:hover{color:var(--ink)}
 @media (max-width:560px){
   header{padding-top:20px;font-size:9px}
   header .right{display:none}
-  .cta{width:min(100%,400px)}
   footer{justify-content:center;flex-direction:column-reverse}
 }
 @media (prefers-reduced-motion:reduce){
