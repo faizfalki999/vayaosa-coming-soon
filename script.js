@@ -55,7 +55,7 @@
       F.name.focus({preventScroll:true});
       return;
     }
-    // step 2: save to the database, then send the email notification + thank-you
+    // step 2: save to the database (the server also sends the notification + thank-you emails)
     const name = F.name.value.trim(), email = F.email.value.trim();
     msg.className = 'msg'; msg.textContent = '';
     if (!name){ fail('please enter your name.'); F.name.focus(); return; }
@@ -71,13 +71,6 @@
       if (j.duplicate){
         root.classList.add('done'); msg.textContent = C.alreadyLine || "You're already on the list — we'll be in touch.";
         return;
-      }
-      // Saved. Email notification + thank-you are best-effort: the signup is already stored.
-      if (C.formEndpoint){
-        fetch(C.formEndpoint, {method:'POST', keepalive:true, headers:{'Accept':'application/json','Content-Type':'application/json'},
-          body: JSON.stringify({name, email, source:'vayaosa-coming-soon',
-            _subject: C.notifySubject || 'New signup', _template:'table', _captcha:'false',
-            _autoresponse: C.autoReply || ''})}).catch(() => {});
       }
       root.classList.add('done'); msg.textContent = C.successLine;
       window.dispatchEvent(new Event('vy:joined'));
