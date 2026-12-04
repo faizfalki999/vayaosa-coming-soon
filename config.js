@@ -17,7 +17,7 @@ window.VY_CONFIG = {
   successLine: "You're on the list. We'll be in touch before anyone else.",
 
   // Socials (leave "" to hide an icon)
-  instagram: "https://instagram.com/",
+  instagram: "https://www.instagram.com/vayaosa/?hl=en",
   tiktok: "",
   pinterest: "",
   email: "hello@vayaosa.com"
