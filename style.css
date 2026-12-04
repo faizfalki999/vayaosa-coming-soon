@@ -125,7 +125,10 @@ footer a.mail:hover{color:var(--ink)}
 @media (max-width:560px){
   header{padding-top:20px;font-size:9px}
   header .right{display:none}
-  footer{justify-content:center;flex-direction:column-reverse}
+  /* main fills the first screen (minus the header) so the logo gets breathing room
+     and the footer (instagram + email) only appears after scrolling */
+  main{min-height:calc(100svh - 60px);padding-top:clamp(40px,9svh,96px);padding-bottom:clamp(40px,8svh,80px)}
+  footer{justify-content:center;flex-direction:column-reverse;padding-top:34px;padding-bottom:34px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
