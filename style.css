@@ -78,9 +78,17 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .count small{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px}
 
 /* form */
-form{margin-top:30px;width:min(100%,460px);display:flex;border-bottom:1px solid var(--ink);position:relative;opacity:0;transform:translateY(16px);transition:opacity 1s,transform 1s var(--ease)}
-.ready form{opacity:1;transform:none}
-form input{flex:1;background:transparent;border:0;outline:0;font:inherit;font-size:14px;padding:16px 4px;color:var(--ink);letter-spacing:.02em;min-width:0}
+.cta{margin-top:30px;padding:18px 44px;opacity:0;transform:translateY(16px);transition:opacity 1s,transform .35s var(--ease)}
+.ready .cta{opacity:1;transform:none}
+form{margin-top:26px;width:min(100%,400px);display:none;flex-direction:column;position:relative}
+.asking .cta{display:none}
+.asking form{display:flex;animation:formin .7s var(--ease) both}
+@keyframes formin{from{opacity:0;transform:translateY(14px)}}
+form input{background:transparent;border:0;border-bottom:1px solid var(--ink);outline:0;font:inherit;font-size:14px;padding:14px 4px;color:var(--ink);letter-spacing:.02em;min-width:0;text-align:center}
+form input:focus{border-bottom-width:2px;padding-bottom:13px}
+form input + input{margin-top:6px}
+form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+form .btn{padding:16px;margin:22px 0 0}
 form input::placeholder{color:var(--ink-soft);opacity:.85}
 .btn{position:relative;overflow:hidden;border:0;background:var(--ink);color:var(--bone);font:inherit;font-size:11px;font-weight:500;
   letter-spacing:.28em;text-transform:uppercase;padding:0 26px;margin:6px 0;cursor:pointer;transition:transform .35s var(--ease)}
@@ -90,10 +98,9 @@ form input::placeholder{color:var(--ink-soft);opacity:.85}
 @keyframes sheen{from{background-position:120% 0}to{background-position:-20% 0}}
 .btn span{position:relative;z-index:1}
 .btn[disabled]{opacity:.6;cursor:wait}
-form:focus-within{border-bottom-width:2px}
 .msg{min-height:20px;margin-top:12px;font-size:12px;letter-spacing:.04em;color:var(--ink-soft)}
 .msg.err{color:#8a2d2d}
-.done form{display:none}
+.done form,.done .cta{display:none}
 .done .msg{font-size:15px;color:var(--ink);margin-top:30px;
   background:var(--foil);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   filter:contrast(1.6) brightness(.55);animation:sheen 2.4s ease-in-out infinite alternate}
@@ -121,9 +128,7 @@ footer a.mail:hover{color:var(--ink)}
 @media (max-width:560px){
   header{padding-top:20px;font-size:9px}
   header .right{display:none}
-  form{flex-direction:column;border-bottom:0}
-  form input{border-bottom:1px solid var(--ink);text-align:center}
-  .btn{padding:16px;margin:14px 0 0}
+  .cta{width:min(100%,400px)}
   footer{justify-content:center;flex-direction:column-reverse}
 }
 @media (prefers-reduced-motion:reduce){

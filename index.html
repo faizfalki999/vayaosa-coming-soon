@@ -59,10 +59,15 @@
     <div><b data-u="s">00</b><small>secs</small></div>
   </div>
 
+  <button class="btn cta" id="cta" type="button" aria-controls="signup" aria-expanded="false"><span>notify me</span></button>
+
   <form id="signup" novalidate>
+    <label for="name" class="sr">Your name</label>
+    <input id="name" name="name" type="text" placeholder="your name" autocomplete="name" maxlength="100" required>
     <label for="email" class="sr">Email address</label>
-    <input id="email" name="email" type="email" placeholder="your email address" autocomplete="email" required>
-    <button class="btn" type="submit"><span>notify me</span></button>
+    <input id="email" name="email" type="email" placeholder="your email address" autocomplete="email" maxlength="254" required>
+    <input class="hp" name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn" type="submit"><span>join the list</span></button>
   </form>
   <p class="msg" id="msg" role="status" aria-live="polite"></p>
 </main>

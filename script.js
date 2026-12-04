@@ -42,38 +42,55 @@
   }
 
   // signup
-  const form = d.getElementById('signup'), msg = d.getElementById('msg');
+  const form = d.getElementById('signup'), F = form.elements, msg = d.getElementById('msg'), cta = d.getElementById('cta');
+  const fail = t => { msg.textContent = t; msg.classList.add('err'); };
+
+  // step 1: "notify me" reveals the name + email form
+  cta.addEventListener('click', () => {
+    root.classList.add('asking'); cta.setAttribute('aria-expanded', 'true');
+    F.name.focus({preventScroll:true});
+  });
+
+  // step 2: save to the database, then send the email notification + thank-you
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const email = form.email.value.trim();
-    msg.className = 'msg';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ msg.textContent = 'please enter a valid email address.'; msg.classList.add('err'); return; }
+    const name = F.name.value.trim(), email = F.email.value.trim();
+    msg.className = 'msg'; msg.textContent = '';
+    if (!name){ fail('please enter your name.'); F.name.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ fail('please enter a valid email address.'); F.email.focus(); return; }
     const btn = form.querySelector('button'); btn.disabled = true;
     try{
+      const r = await fetch(C.saveEndpoint || '/api/subscribe', {method:'POST',
+        headers:{'Accept':'application/json','Content-Type':'application/json'},
+        body: JSON.stringify({name, email, company: F.company.value})});
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) { fail(j.error || 'something went wrong — please try again.'); return; }
+
+      if (j.duplicate){
+        root.classList.add('done'); msg.textContent = C.alreadyLine || "You're already on the list — we'll be in touch.";
+        return;
+      }
+      // Saved. Email notification + thank-you are best-effort: the signup is already stored.
       if (C.formEndpoint){
-        const r = await fetch(C.formEndpoint, {method:'POST', headers:{'Accept':'application/json','Content-Type':'application/json'},
-          body: JSON.stringify({email, source:'vayaosa-coming-soon',
+        fetch(C.formEndpoint, {method:'POST', keepalive:true, headers:{'Accept':'application/json','Content-Type':'application/json'},
+          body: JSON.stringify({name, email, source:'vayaosa-coming-soon',
             _subject: C.notifySubject || 'New signup', _template:'table', _captcha:'false',
-            _autoresponse: C.autoReply || ''})});
-        if (!r.ok) throw new Error(r.status);
-        const j = await r.json().catch(() => ({}));
-        if (j.success === false || j.success === 'false') throw new Error(j.message || 'not saved');
-      } else {
-        console.warn('[Vayaosa] formEndpoint is empty — this email was NOT saved. Set VY_CONFIG.formEndpoint before going live.');
+            _autoresponse: C.autoReply || ''})}).catch(() => {});
       }
       root.classList.add('done'); msg.textContent = C.successLine;
       window.dispatchEvent(new Event('vy:joined'));
     }catch(err){
-      msg.textContent = 'something went wrong — please try again.'; msg.classList.add('err');
+      fail('something went wrong — please try again.');
     }finally{ btn.disabled = false; }
   });
 
   // magnetic button + cursor (desktop)
   if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduced){
-    const btn = form.querySelector('.btn');
-    btn.addEventListener('pointermove', e => { const r = btn.getBoundingClientRect();
-      btn.style.transform = `translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.3}px)`; });
-    btn.addEventListener('pointerleave', () => btn.style.transform = '');
+    [cta, form.querySelector('.btn')].forEach(btn => {
+      btn.addEventListener('pointermove', e => { const r = btn.getBoundingClientRect();
+        btn.style.transform = `translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.3}px)`; });
+      btn.addEventListener('pointerleave', () => btn.style.transform = '');
+    });
     const cur = d.querySelector('.cursor'); let x=innerWidth/2,y=innerHeight/2,cx=x,cy=y;
     addEventListener('pointermove', e => { x=e.clientX; y=e.clientY; });
     (function loop(){ cx+=(x-cx)*.2; cy+=(y-cy)*.2; cur.style.transform=`translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); })();
