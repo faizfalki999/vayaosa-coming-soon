@@ -52,8 +52,12 @@
     try{
       if (C.formEndpoint){
         const r = await fetch(C.formEndpoint, {method:'POST', headers:{'Accept':'application/json','Content-Type':'application/json'},
-          body: JSON.stringify({email, source:'vayaosa-coming-soon'})});
+          body: JSON.stringify({email, source:'vayaosa-coming-soon',
+            _subject: C.notifySubject || 'New signup', _template:'table', _captcha:'false',
+            _autoresponse: C.autoReply || ''})});
         if (!r.ok) throw new Error(r.status);
+        const j = await r.json().catch(() => ({}));
+        if (j.success === false || j.success === 'false') throw new Error(j.message || 'not saved');
       } else {
         console.warn('[Vayaosa] formEndpoint is empty — this email was NOT saved. Set VY_CONFIG.formEndpoint before going live.');
       }
